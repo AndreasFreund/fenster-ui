@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { Lists, Smaller, Trees } from './collections';
+import { Sheets } from './sheets';
 import { Buttons, Choices, DatesAndColours, Fields, Ranges } from './controls';
 import { Dialogs, Notifications, Sections, StatusPage, Tooltips } from './feedback';
 import { Bars, Commands, Frame } from './layout';
@@ -42,6 +43,7 @@ export const GROUPS: Group[] = [
   {
     id: 'collections', title: 'Collections', lead: 'Lists, trees and other sets of items.', pages: [
       { id: 'list', title: 'List view', lead: 'A table with column headers that selects like a desktop list.', Body: Lists },
+      { id: 'sheet', title: 'Data sheet', lead: 'Rows to fill in like a spreadsheet, with paste from one.', Body: Sheets },
       { id: 'tree', title: 'Tree view', lead: 'A hierarchy that folds open and closed.', Body: Trees },
       { id: 'smaller', title: 'List box, tabs and tags', lead: 'Smaller collections.', Body: Smaller },
     ],

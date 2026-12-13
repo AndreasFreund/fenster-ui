@@ -312,6 +312,65 @@ button.fui-twist::before { content: ""; position: absolute; inset-block-start: c
 .fui-list--virtual .fui-list-cell { line-height: normal; }
 .fui-list-cell > .fui-cell { line-height: var(--lh-ui); }
 
+/* Data sheet */
+.fui-sheet-wrap { width: 100%; overflow: auto; overscroll-behavior: contain; }
+.fui-sheet {
+  --sheet-line: var(--line-subtle);
+  --sheet-gutter: calc(4ch + 2 * var(--pad-x));
+  width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; white-space: nowrap; outline: none;
+  -webkit-user-select: none; user-select: none;
+}
+.fui-sheet-gutter-col { width: var(--sheet-gutter); }
+/* Resizable: columns keep their widths, and a filler cell after the last one takes what is left of the box. */
+.fui-sheet--resizable tr::after { content: ""; display: table-cell; }
+.fui-sheet--resizable thead tr::after { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+/* The drag area lies inside the header, against its end edge: past it the next header would cover it. */
+.fui-sheet-resizer { position: absolute; inset-block: 0; inset-inline-end: -1px; width: var(--grab); z-index: 1; cursor: col-resize; touch-action: none; }
+.fui-sheet-resizer[data-resizing] { border-inline-end: 1px solid var(--accent); }
+.fui-sheet-head, .fui-sheet-gutter {
+  height: var(--row-h); padding: 0 var(--pad-x); background: var(--bg); color: var(--ink); font-weight: 400; text-align: start;
+  border-inline-end: 1px solid var(--line-subtle); border-bottom: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis;
+}
+/* Like the list header; the row numbers keep a firmer line where they meet the cells. */
+.fui-sheet-gutter { border-inline-end-color: var(--line); }
+.fui-sheet-head { position: sticky; top: 0; z-index: 2; }
+.fui-sheet-gutter { position: sticky; inset-inline-start: 0; z-index: 1; text-align: end; color: var(--ink-muted); font-family: var(--font-mono); }
+.fui-sheet-head.fui-sheet-gutter { z-index: 3; }
+tbody .fui-sheet-gutter { border-bottom-color: var(--sheet-line); }
+.fui-sheet-corner { text-align: center; padding: 0; }
+.fui-sheet-copy { width: 100%; border-radius: 0; color: var(--ink-muted); }
+.fui-sheet-gutter--new { color: var(--ink-disabled); }
+.fui-sheet-gutter[data-selected] { background: var(--accent-bg); color: var(--ink); }
+.fui-sheet-cell {
+  position: relative; height: var(--row-h); padding: 0 var(--pad-x); overflow: hidden; text-overflow: ellipsis;
+  border-inline-end: 1px solid var(--sheet-line); border-bottom: 1px solid var(--sheet-line);
+  scroll-margin-block: var(--row-h); scroll-margin-inline-start: var(--sheet-gutter);
+}
+.fui-sheet .fui-num { text-align: end; }
+.fui-sheet-cell.fui-num { font-family: var(--font-mono); }
+.fui-sheet-cell[data-dimmed] { background-color: var(--bg-chrome); color: var(--ink-disabled); }
+.fui-sheet-cell[aria-selected="true"] { background-color: var(--accent-bg); }
+.fui-sheet-cell[aria-readonly] { color: var(--ink-muted); }
+/* A wrong cell keeps its text and gets a corner mark; the words show under the sheet while it is active. */
+.fui-sheet-cell[aria-invalid] { background-image: linear-gradient(to bottom left, var(--critical) 50%, transparent 50%); background-size: 7px 7px; background-position: top right; background-repeat: no-repeat; }
+.fui-sheet-cell[aria-invalid]:dir(rtl) { background-image: linear-gradient(to bottom right, var(--critical) 50%, transparent 50%); background-position: top left; }
+.fui-sheet-wrap[data-disabled] .fui-sheet { pointer-events: none; }
+.fui-sheet-wrap[data-disabled] :is(.fui-sheet-cell, .fui-sheet-head, .fui-sheet-gutter) { color: var(--ink-disabled); }
+.fui-sheet-cell[data-active] { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+.fui-sheet:focus .fui-sheet-cell[data-active], .fui-sheet:focus-within .fui-sheet-cell[data-active] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fui-sheet-cell--select[data-active] { padding-inline-end: calc(var(--pad-x) + 12px); }
+.fui-sheet-drop { position: absolute; inset-block: 0; inset-inline-end: 0; width: calc(var(--pad-x) + 12px); display: flex; align-items: center; justify-content: center; }
+.fui-sheet-editor { position: absolute; inset: 0; }
+.fui-sheet-input {
+  width: 100%; height: 100%; padding: 0 var(--pad-x); border: 0; background: var(--bg); color: var(--ink); font: inherit; text-align: inherit;
+  cursor: text; outline: 2px solid var(--accent); outline-offset: -2px;
+}
+.fui-sheet-popover { min-width: var(--trigger-width); }
+.fui-sheet-none { color: var(--ink-disabled); }
+.fui-sheet-cell--check { text-align: center; }
+.fui-sheet-box { vertical-align: middle; }
+.fui-sheet-problem { position: sticky; bottom: 0; inset-inline-start: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-1); min-height: var(--row-h); padding: 0 var(--pad-x); background: var(--bg-chrome); border-top: 1px solid var(--line-subtle); white-space: normal; }
+
 /* Status marker */
 .fui-tone--neutral { --fui-tone: var(--ink-muted); --fui-tone-bg: var(--bg-chrome); }
 .fui-tone--info { --fui-tone: var(--info); --fui-tone-bg: var(--info-bg); }

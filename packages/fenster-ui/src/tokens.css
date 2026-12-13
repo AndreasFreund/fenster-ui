@@ -138,6 +138,8 @@
   --progress-h: 14px;
   --cal-cell-w: 26px;
   --grab: 5px;                      /* drag area of splitters and column borders */
+  /* A width given in compact pixels, such as a data sheet column's, renders as n * --px * --col-scale + --col-pad. */
+  --col-scale: 1; --col-pad: 0px;
   --remove-btn: 10px;               /* tag remove button */
   --seg-min-w: auto;                /* date and time segments */
   --spin-dir: column; --spin-sep-top: 1px; --spin-sep-side: 0px;
@@ -157,6 +159,7 @@
   --icon-size: 20px; --label-w: 128px; --field-w: 280px; --nav-w: 240px; --indent: 16px; --pad-x: 8px; --gap-form: 8px;
   --twist: 11px; --twist-half: 5px; --check: 16px; --check-col: 36px; --check-mark: 12px; --mixed-h: 2px; --radio-dot: 6px; --option-gap: 8px; --marker: 12px; --side-btn: 24px; --thumb-w: 20px; --radius-check: 4px;
   --switch-w: 32px; --switch-h: 18px; --bar-sep-h: 20px; --progress-h: 18px; --cal-cell-w: 34px; --tab-lift: 4px; --rail-w: 14px;
+  --col-scale: calc(14 / 13); --col-pad: 4px; /* the UI text grows 13 to 14 px, the cell padding 6 to 8 px a side */
   --grab: 25px; --remove-btn: 24px; --seg-min-w: 24px; --spin-dir: row; --spin-sep-top: 0px; --spin-sep-side: 1px;
 }
 

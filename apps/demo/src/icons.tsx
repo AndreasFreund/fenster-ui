@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Database, File, FileCode, FileJson, FilePlus, Folder, FolderOpen, RotateCw, Save, Search, X } from 'lucide-react';
+import { Copy, Database, File, FileCode, FileJson, FilePlus, Folder, FolderOpen, RotateCw, Save, Search, X } from 'lucide-react';
 import type { TreeNode } from '@andreasfreund/fenster-ui';
 
 /** Lucide icons, sized by --icon-size; index.html keeps their stroke at 1px. */
@@ -7,6 +7,9 @@ const i = (I: LucideIcon) => <I size={16} strokeWidth={1} aria-hidden="true" foc
 
 /** Close button of toasts and dialogs. */
 export const closeIcon = i(X);
+
+/** Copies a whole table. */
+export const copyIcon = i(Copy);
 
 /** Icons for the four most frequent commands. */
 export const commandIcons = { newFile: i(FilePlus), open: i(FolderOpen), save: i(Save), find: i(Search) };
