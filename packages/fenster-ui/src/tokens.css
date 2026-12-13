@@ -1,76 +1,96 @@
 /* Design tokens. Themes: data-theme="light" | "dark", or unset to follow the OS.
    Densities: data-density="comfortable", or unset for compact.
-   --fui-accent-light, --fui-accent-bg-light, --fui-accent-dark and --fui-accent-bg-dark override the accent. */
+   --fui-accent-light, --fui-accent-bg-light, --fui-accent-dark and --fui-accent-bg-dark override the accent.
+   line is for frames and buttons; line-strong for field, checkbox and switch borders, which need 3:1 against bg and
+   bg-chrome; line-subtle for dividers. */
 
 :root,
 [data-theme="light"] {
   --bg: #ffffff;
-  --bg-chrome: #ececec;
-  --bg-hover: #dcdcdc;
-  --ink: #000000;
-  --ink-muted: #454545;
-  --ink-disabled: #8c8c8c;
-  --line: #7a7a7a;
-  --accent: var(--fui-accent-light, #006e78);
-  --accent-bg: var(--fui-accent-bg-light, #d9e9eb);
-  --info: #2b74c9;
-  --info-bg: #dfeaf7;
-  --positive: #0a7a2f;
-  --positive-bg: #dff3e3;
-  --critical: #c4161c;
-  --critical-bg: #fbe3e1;
-  --caution: #ffd60a;
-  --caution-bg: #fff6c9;
+  --bg-chrome: #f6f8fa;
+  --bg-button: #f6f8fa;
+  --bg-hover: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  --bg-pressed: color-mix(in srgb, var(--accent) 30%, var(--bg-button));
+  --ink: #1f2328;
+  --ink-muted: #59636e;
+  --ink-disabled: #818b98;
+  --line: #d1d9e0;
+  --line-strong: #818b98;
+  --line-subtle: #dfe4ea;
+  --accent: var(--fui-accent-light, #0969da);
+  --accent-bg: var(--fui-accent-bg-light, #c9def7);
+  --focus-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --info: #0969da;
+  --info-bg: color-mix(in srgb, #0969da 16%, var(--bg));
+  --positive: #1a7f37;
+  --positive-bg: color-mix(in srgb, #1a7f37 16%, var(--bg));
+  --critical: #d1242f;
+  --critical-bg: color-mix(in srgb, #d1242f 16%, var(--bg));
+  --caution: #bf8700;
+  --caution-bg: color-mix(in srgb, #bf8700 16%, var(--bg));
+  --shadow: 0 2px 6px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.04);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #141414;
-  --bg-chrome: #202020;
-  --bg-hover: #303030;
-  --ink: #e6e6e6;
-  --ink-muted: #b3b3b3;
-  --ink-disabled: #6b6b6b;
-  --line: #808080;
-  --accent: var(--fui-accent-dark, #35c9bd);
-  --accent-bg: var(--fui-accent-bg-dark, #1e4a47);
-  --info: #6cb0ff;
-  --info-bg: #2a3b4f;
-  --positive: #3ddc68;
-  --positive-bg: #0f4220;
-  --critical: #ff6b61;
-  --critical-bg: #5a1512;
-  --caution: #ffd60a;
-  --caution-bg: #4a3f00;
+  --bg: #0d1117;
+  --bg-chrome: #151b23;
+  --bg-button: #212830;
+  --bg-hover: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --bg-pressed: color-mix(in srgb, var(--accent) 30%, var(--bg-button));
+  --ink: #f0f6fc;
+  --ink-muted: #b7bdc8;
+  --ink-disabled: #656c76;
+  --line: #3d444d;
+  --line-strong: #656c76;
+  --line-subtle: #262c36;
+  --accent: var(--fui-accent-dark, #74b9ff);
+  --accent-bg: var(--fui-accent-bg-dark, #2e4761);
+  --focus-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+  --info: #4493f8;
+  --info-bg: color-mix(in srgb, #4493f8 22%, var(--bg));
+  --positive: #3fb950;
+  --positive-bg: color-mix(in srgb, #3fb950 22%, var(--bg));
+  --critical: #f85149;
+  --critical-bg: color-mix(in srgb, #f85149 22%, var(--bg));
+  --caution: #d29922;
+  --caution-bg: color-mix(in srgb, #d29922 22%, var(--bg));
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141414;
-    --bg-chrome: #202020;
-    --bg-hover: #303030;
-    --ink: #e6e6e6;
-    --ink-muted: #b3b3b3;
-    --ink-disabled: #6b6b6b;
-    --line: #808080;
-    --accent: var(--fui-accent-dark, #35c9bd);
-    --accent-bg: var(--fui-accent-bg-dark, #1e4a47);
-    --info: #6cb0ff;
-    --info-bg: #2a3b4f;
-    --positive: #3ddc68;
-    --positive-bg: #0f4220;
-    --critical: #ff6b61;
-    --critical-bg: #5a1512;
-    --caution: #ffd60a;
-    --caution-bg: #4a3f00;
+    --bg: #0d1117;
+    --bg-chrome: #151b23;
+    --bg-button: #212830;
+    --bg-hover: color-mix(in srgb, var(--accent) 16%, var(--bg));
+    --bg-pressed: color-mix(in srgb, var(--accent) 30%, var(--bg-button));
+    --ink: #f0f6fc;
+    --ink-muted: #b7bdc8;
+    --ink-disabled: #656c76;
+    --line: #3d444d;
+    --line-strong: #656c76;
+    --line-subtle: #262c36;
+    --accent: var(--fui-accent-dark, #74b9ff);
+    --accent-bg: var(--fui-accent-bg-dark, #2e4761);
+    --focus-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+    --info: #4493f8;
+    --info-bg: color-mix(in srgb, #4493f8 22%, var(--bg));
+    --positive: #3fb950;
+    --positive-bg: color-mix(in srgb, #3fb950 22%, var(--bg));
+    --critical: #f85149;
+    --critical-bg: color-mix(in srgb, #f85149 22%, var(--bg));
+    --caution: #d29922;
+    --caution-bg: color-mix(in srgb, #d29922 22%, var(--bg));
+    --shadow: 0 2px 8px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
 }
 
 :root {
-  --font-sans: "IBM Plex Sans", Tahoma, Verdana, sans-serif;
-  --font-mono: "IBM Plex Mono", "Lucida Console", monospace;
+  --font-sans: "Noto Sans", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -78,7 +98,9 @@
   --space-4: 16px;
   --space-5: 24px;
 
-  --radius-sm: 2px;
+  --radius-sm: 5px;                 /* controls, frames and popovers */
+  --radius-item: 3px;               /* highlighted bar and menu items */
+  --radius-check: 3px;              /* checkbox */
 
   /* Text and the heights that hold it follow the browser's text size, rounded to whole pixels. */
   --px: calc(1rem / 16);            /* one pixel at the default 16px text size */
@@ -87,7 +109,7 @@
   --bar-h: round(calc(24 * var(--px)), 1px);
 
   /* Type */
-  --fs-ui: round(calc(12 * var(--px)), 1px); --lh-ui: round(calc(16 * var(--px)), 1px);
+  --fs-ui: round(calc(13 * var(--px)), 1px); --lh-ui: round(calc(18 * var(--px)), 1px);
   --fs-title: round(calc(14 * var(--px)), 1px); --lh-title: round(calc(20 * var(--px)), 1px);
   --fs-heading: round(calc(18 * var(--px)), 1px); --lh-heading: round(calc(24 * var(--px)), 1px);
   --fs-display: round(calc(24 * var(--px)), 1px); --lh-display: round(calc(28 * var(--px)), 1px);
@@ -110,7 +132,7 @@
   --option-gap: 6px;                /* between a checkbox or radio and its label */
   --marker: 10px;                   /* status marker square, swatches */
   --side-btn: 18px;                 /* drop-down and spin buttons */
-  --thumb-w: 10px;                  /* slider thumb */
+  --thumb-w: 16px;                  /* round slider handle */
   --switch-w: 26px; --switch-h: 14px;
   --bar-sep-h: 16px;
   --progress-h: 14px;
@@ -133,7 +155,7 @@
   --fs-display: round(calc(28 * var(--px)), 1px); --lh-display: round(calc(36 * var(--px)), 1px);
   --fs-code: round(calc(13 * var(--px)), 1px); --lh-code: round(calc(20 * var(--px)), 1px);
   --icon-size: 20px; --label-w: 128px; --field-w: 280px; --nav-w: 240px; --indent: 16px; --pad-x: 8px; --gap-form: 8px;
-  --twist: 11px; --twist-half: 5px; --check: 16px; --check-col: 36px; --check-mark: 12px; --mixed-h: 2px; --radio-dot: 6px; --option-gap: 8px; --marker: 12px; --side-btn: 24px; --thumb-w: 12px;
+  --twist: 11px; --twist-half: 5px; --check: 16px; --check-col: 36px; --check-mark: 12px; --mixed-h: 2px; --radio-dot: 6px; --option-gap: 8px; --marker: 12px; --side-btn: 24px; --thumb-w: 20px; --radius-check: 4px;
   --switch-w: 32px; --switch-h: 18px; --bar-sep-h: 20px; --progress-h: 18px; --cal-cell-w: 34px; --tab-lift: 4px; --rail-w: 14px;
   --grab: 25px; --remove-btn: 24px; --seg-min-w: 24px; --spin-dir: row; --spin-sep-top: 0px; --spin-sep-side: 1px;
 }

@@ -54,7 +54,7 @@ export function Overview() {
 }
 
 const RULES: [string, string][] = [
-  ['Layout', 'Bars on top, status bar at the bottom, navigation left, content right; panes divided by single lines. Borders are 1px, there are no shadows, and corners are square except on buttons, tab tops and radios.'],
+  ['Layout', 'Bars on top, status bar at the bottom, navigation left, content right; panes divided by single lines. Borders are 1px, corners are slightly rounded, and only menus, popovers and dialogs cast a shadow.'],
   ['Type', 'One size for the page, one for a section, one for a group or dialog, one for everything else, and a monospaced one for code, paths and status words. Emphasise with weight, not size.'],
   ['Colour', 'The pale accent is the one highlight: selected, hovered, open, toggled. Solid accent means on or primary. Tones are for status only and always come with a word.'],
   ['Status and feedback', 'State goes in a status column, not a row tint. Routine feedback goes to the status bar and may fade. Errors stay until dismissed and say what happened, then what to do.'],

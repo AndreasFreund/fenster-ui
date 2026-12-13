@@ -156,8 +156,8 @@ export function DatesAndColours() {
         </Form>
       </Example>
       <Example title="Colour" note="The picker opens an area, a hue slider and a hex field; swatches offer presets.">
-        <ColorPicker aria-label="Label colour" hueLabel={copy.hue} hexLabel={copy.hex} defaultValue="#1f5fbf">
-          <ColorSwatchPicker aria-label="Presets" colors={['#006e78', '#1f5fbf', '#4f46b8', '#85307f', '#43586e']} />
+        <ColorPicker aria-label="Label colour" hueLabel={copy.hue} hexLabel={copy.hex} defaultValue="#0969da">
+          <ColorSwatchPicker aria-label="Presets" colors={['#0969da', '#1a7f37', '#9a6700', '#d1242f', '#8250df']} />
         </ColorPicker>
         <div className="fui-row-gap" style={{ alignItems: 'flex-start' }}>
           <ColorArea aria-label="Colour area" defaultValue="hsb(200, 70%, 60%)" />

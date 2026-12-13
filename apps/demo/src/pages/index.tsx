@@ -42,7 +42,7 @@ export const GROUPS: Group[] = [
   {
     id: 'collections', title: 'Collections', lead: 'Lists, trees and other sets of items.', pages: [
       { id: 'list', title: 'List view', lead: 'A table with column headers that selects like a desktop list.', Body: Lists },
-      { id: 'tree', title: 'Tree view', lead: 'A hierarchy with connector lines.', Body: Trees },
+      { id: 'tree', title: 'Tree view', lead: 'A hierarchy that folds open and closed.', Body: Trees },
       { id: 'smaller', title: 'List box, tabs and tags', lead: 'Smaller collections.', Body: Smaller },
     ],
   },

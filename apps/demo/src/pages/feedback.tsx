@@ -27,7 +27,7 @@ export function StatusPage() {
     <>
       <Example
         title="Status markers"
-        note="A coloured square and a word. The framework has tones, not meanings — map your app's states to tones in one place."
+        note="A coloured dot and a word. The framework has tones, not meanings — map your app's states to tones in one place."
         code={STATUS}
       >
         <div className="fui-row-gap">

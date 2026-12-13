@@ -29,38 +29,6 @@ type AnyTreeState = TreeItemRenderProps['state'];
 const StateRefContext = createContext<MutableRefObject<AnyTreeState | null> | null>(null);
 type CNode = { key: Key; type: string; nextKey?: Key | null; parentKey?: Key | null };
 
-function hasNextSibling(state: AnyTreeState, node: CNode | null): boolean {
-  let key = node?.nextKey;
-  while (key != null) {
-    const n = state.collection.getItem(key) as CNode | null;
-    if (!n) return false;
-    if (n.type === 'item' || n.type === 'loader') return true;
-    key = n.nextKey;
-  }
-  return false;
-}
-
-/** The connector lines of one row. */
-function Guides({ state, id, level, isExpanded, hasChildItems }: { state: AnyTreeState; id: Key; level: number; isExpanded: boolean; hasChildItems: boolean }) {
-  const lines: ReactNode[] = [];
-  const node = state.collection.getItem(id) as CNode | null;
-  // Ancestors from the parent upwards; the ancestor at level k draws a line through this row if it has a later sibling.
-  let parent = node?.parentKey != null ? (state.collection.getItem(node.parentKey) as CNode | null) : null;
-  for (let k = level - 1; parent && k >= 2; k--) {
-    if (hasNextSibling(state, parent)) lines.push(<span key={`a${k}`} className="fui-tree-guide fui-tree-guide--at" style={{ '--k': k } as CSSProperties} />);
-    parent = parent.parentKey != null ? (state.collection.getItem(parent.parentKey) as CNode | null) : null;
-  }
-  if (level >= 2) {
-    const last = !hasNextSibling(state, node);
-    lines.push(
-      <span key="s" className={last ? 'fui-tree-guide fui-tree-guide--at fui-tree-guide--half' : 'fui-tree-guide fui-tree-guide--at'} style={{ '--k': level } as CSSProperties} />,
-      <span key="e" className={hasChildItems ? 'fui-tree-elbow' : 'fui-tree-elbow fui-tree-elbow--leaf'} />
-    );
-  }
-  if (hasChildItems && isExpanded) lines.push(<span key="d" className="fui-tree-guide fui-tree-guide--stub" />);
-  return <>{lines}</>;
-}
-
 export interface TreeViewItemProps extends Omit<TreeItemProps, 'children' | 'textValue'> {
   label: ReactNode;
   /** Required when `label` isn't a string: used for type-ahead. */
@@ -80,11 +48,10 @@ export function TreeViewItem({ label, textValue, marker, icon, children, classNa
   return (
     <TreeItem {...props} textValue={textValue ?? (typeof label === 'string' ? label : '')} className={withClass('fui-tree-item', className)}>
       <TreeItemContent>
-        {({ level, isExpanded, hasChildItems, state, id }) => {
+        {({ level, isExpanded, hasChildItems, state }) => {
           if (stateRef) stateRef.current = state;
           return (
           <div className="fui-tree-row" style={{ '--tree-level': level } as CSSProperties}>
-            <Guides state={state} id={id} level={level} isExpanded={isExpanded} hasChildItems={hasChildItems} />
             {hasChildItems ? <RACButton slot="chevron" className="fui-twist" /> : <span className="fui-twist fui-twist--empty" aria-hidden="true" />}
             {icon != null && (
               <span className="fui-icon-slot" aria-hidden="true">{typeof icon === 'function' ? icon({ isExpanded, hasChildItems }) : icon}</span>

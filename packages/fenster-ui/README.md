@@ -57,14 +57,14 @@ a preset id or a custom colour. Presets have ids and colours; the app names them
 
 All values live in `src/tokens.css` as CSS custom properties.
 
-- Colour: `bg`, `bg-chrome`, `bg-hover`, `ink`, `ink-muted`, `ink-disabled`, `line`, `accent`, `accent-bg`, `info`, `info-bg`, `positive`, `positive-bg`, `caution`, `caution-bg`, `critical`, `critical-bg`
+- Colour: `bg`, `bg-chrome`, `bg-button`, `bg-hover`, `bg-pressed`, `ink`, `ink-muted`, `ink-disabled`, `line`, `line-strong` (field, checkbox and switch borders, 3:1), `line-subtle` (dividers), `accent`, `accent-bg`, `focus-glow`, `info`, `info-bg`, `positive`, `positive-bg`, `caution`, `caution-bg`, `critical`, `critical-bg`, `shadow`
 - Type: `fs-ui`/`lh-ui`, `fs-title`/`lh-title`, `fs-heading`/`lh-heading`, `fs-display`/`lh-display`, `fs-code`/`lh-code`, `font-sans`, `font-mono`
 - Space: `space-1` … `space-5`, `pad-x`, `gap-form`, `option-gap`
-- Size: `row-h`, `control-h`, `bar-h`, `icon-size`, `label-w`, `field-w`, `nav-w`, `indent`, `radius-sm`, and part sizes (`twist`, `check`, `marker`, `side-btn`, `thumb-w`, `switch-w`/`switch-h`, `bar-sep-h`, `progress-h`, `cal-cell-w`, `tab-lift`)
+- Size: `row-h`, `control-h`, `bar-h`, `icon-size`, `label-w`, `field-w`, `nav-w`, `indent`, `radius-sm`, `radius-item`, `radius-check`, and part sizes (`twist`, `check`, `marker`, `side-btn`, `thumb-w`, `switch-w`/`switch-h`, `bar-sep-h`, `progress-h`, `cal-cell-w`, `tab-lift`)
 
 | | Compact | Comfortable |
 |---|---|---|
-| Body text | 12/16 | 14/20 |
+| Body text | 13/18 | 14/20 |
 | Row / control / bar | 20 / 22 / 24 | 28 / 32 / 36 |
 | Spacing scale | 4 · 8 · 12 · 16 · 24 | 4 · 8 · 16 · 24 · 32 |
 | Icons | 16 | 20 |
@@ -73,12 +73,12 @@ In Comfortable every pointer target is at least 24×24 px (WCAG 2.2 target size)
 
 Type sizes, line heights, row/control/bar heights are `rem` — they scale with the browser's text size and round to whole
 pixels. The numbers in tokens.css are their pixel values at 16px root. Other sizes are `px`. `useMetrics()` returns
-current row, control and checkbox-column sizes in pixels; `useDensity()` returns the density. `accent-bg` and `info-bg`
-are the colour mixed into `bg` (15% light, 30% dark; info 25% dark).
+current row, control and checkbox-column sizes in pixels; `useDensity()` returns the density. `accent-bg` is the accent
+mixed into `bg` (22% light, 32% dark); `info-bg` and the other tone backgrounds mix 16% light, 22% dark.
 
 ## Fonts
 
-IBM Plex Sans and Mono, self-hosted through Fontsource (latin and latin-ext). `fonts.css` ships unbundled so the app's
+Noto Sans and Noto Sans Mono, self-hosted through Fontsource (latin and latin-ext). `fonts.css` ships unbundled so the app's
 bundler emits the font files.
 
 ## Labels and language
@@ -113,7 +113,7 @@ Layouts use logical properties and mirror in right-to-left locales.
 | `ListView`, `ListHeader`, `ListColumn`, `ListBody`, `ListRow`, `ListCell`, `ListLoadMore` | `Table` | `numeric`, sorting (asc → desc → unsorted), `resizableColumns`, `selectionCheckboxes`, `virtualized`, drag and drop (`useDragAndDrop`). |
 | `TreeView`, `TreeViewItem`, `TreeViewLoadMore` | `Tree` | Data (`TreeNode`) or JSX; `itemIcon`, `marker`, drag and drop. |
 | `Tabs`, `TabList`, `Tab`, `TabPanel` | `Tabs` | Horizontal, one row. Tabs that don't fit scroll sideways; a marker at each edge with more tabs beyond it scrolls there on click (on touch, swipe). |
-| `StatusMarker` | span | A coloured square and a word: `<StatusMarker tone="critical">FAIL</StatusMarker>`. |
+| `StatusMarker` | span | A coloured dot and a word: `<StatusMarker tone="critical">FAIL</StatusMarker>`. |
 | `Callout` | div | Message tinted by `tone`, with an optional `marker` and `title`. `onDismiss` + `closeIcon` add a close button; the parent removes the callout. |
 | `ProgressBar`, `Meter` | same | |
 | `ToastRegion`, `toasts` | `UNSTABLE_Toast*` | `toasts.add({ title, description, marker }, { timeout })`. Toasts stay until closed, unless given a `timeout` (ms) or `toasts.timeout` is set. The newest three show, newest nearest the status bar; `waitingLabel(n)` counts the rest. |
@@ -130,7 +130,7 @@ Layouts use logical properties and mirror in right-to-left locales.
 ## Design guidelines
 
 **Layout.** Bars on top, status bar at the bottom, navigation left, content right; panes divided by single lines.
-Borders are 1px, there are no shadows, and corners are square except on buttons, tab tops and radios. Forms put labels
+Borders are 1px, corners are slightly rounded, and only menus, popovers and dialogs cast a shadow. Forms put labels
 in a fixed left column; dialog buttons sit at the end, primary first. Spacing: `space-1` symbol to label, `space-2`
 between buttons, `space-3` dialog padding, `space-4` between groups, `space-5` between sections.
 
