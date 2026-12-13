@@ -5,14 +5,16 @@ import {
   Collection,
   Tree,
   TreeItem,
+  TreeHeader,
   TreeItemContent,
   TreeLoadMoreItem,
+  TreeSection,
   type Key,
   type TreeItemProps,
   type TreeItemRenderProps,
   type TreeProps,
 } from 'react-aria-components';
-import { withClass } from './utils';
+import { cx, withClass } from './utils';
 
 /** The data shape for TreeView's default rows. */
 export interface TreeNode {
@@ -21,6 +23,8 @@ export interface TreeNode {
   children?: TreeNode[];
   /** Shown at the end of the row, usually a StatusMarker. */
   marker?: ReactNode;
+  /** Muted, as for hidden or inactive entries; still selectable. */
+  dimmed?: boolean;
   className?: string;
 }
 
@@ -36,17 +40,22 @@ export interface TreeViewItemProps extends Omit<TreeItemProps, 'children' | 'tex
 
   /** Shown at the end of the row, usually a StatusMarker. */
   marker?: ReactNode;
-  /** An icon, or a function of the row's expanded state. */
+  /** An icon, or a function of the row's expanded state. The slot is one icon wide and grows to fit more. */
   icon?: ReactNode | ((state: { isExpanded: boolean; hasChildItems: boolean }) => ReactNode);
+  /**
+   * Muted, as for hidden or inactive entries. Unlike `isDisabled` the row can still be selected and acted on. Only a
+   * look: if the reason matters, say it in the label or marker too.
+   */
+  dimmed?: boolean;
   /** Child TreeViewItems (or a <Collection>). */
   children?: ReactNode;
 }
 
 /** A TreeView row. Nest TreeViewItems for children. */
-export function TreeViewItem({ label, textValue, marker, icon, children, className, ...props }: TreeViewItemProps) {
+export function TreeViewItem({ label, textValue, marker, icon, dimmed, children, className, ...props }: TreeViewItemProps) {
   const stateRef = useContext(StateRefContext);
   return (
-    <TreeItem {...props} textValue={textValue ?? (typeof label === 'string' ? label : '')} className={withClass('fui-tree-item', className)}>
+    <TreeItem {...props} textValue={textValue ?? (typeof label === 'string' ? label : '')} className={withClass(cx('fui-tree-item', dimmed && 'fui-tree-item--dimmed'), className)}>
       <TreeItemContent>
         {({ level, isExpanded, hasChildItems, state }) => {
           if (stateRef) stateRef.current = state;
@@ -67,6 +76,26 @@ export function TreeViewItem({ label, textValue, marker, icon, children, classNa
   );
 }
 
+export interface TreeViewSectionProps {
+  /** A heading over the section's rows. Without one, a line separates the section from the one before. */
+  title?: ReactNode;
+  /** Names the section for screen readers when it has no `title`. */
+  'aria-label'?: string;
+  id?: Key;
+  /** TreeViewItems. */
+  children?: ReactNode;
+}
+
+/** A group of top-level rows in a TreeView built from TreeViewItems, with an optional heading. */
+export function TreeViewSection({ title, children, ...props }: TreeViewSectionProps) {
+  return (
+    <TreeSection {...props} className={cx('fui-tree-section', title == null && 'fui-tree-section--plain')}>
+      {title != null && <TreeHeader className="fui-tree-header">{title}</TreeHeader>}
+      {children}
+    </TreeSection>
+  );
+}
+
 /** A loading row; `onLoadMore` fires when it scrolls into view. */
 export function TreeViewLoadMore({ isLoading, onLoadMore, children }: { isLoading?: boolean; onLoadMore?: () => void; children: ReactNode }) {
   return (
@@ -83,7 +112,7 @@ const ItemIconContext = createContext<ItemIcon | undefined>(undefined);
 function DefaultNode({ node }: { node: TreeNode }) {
   const itemIcon = useContext(ItemIconContext);
   return (
-    <TreeViewItem id={node.id} label={node.label} marker={node.marker} className={node.className} icon={itemIcon && ((s) => itemIcon(node, s))}>
+    <TreeViewItem id={node.id} label={node.label} marker={node.marker} dimmed={node.dimmed} className={node.className} icon={itemIcon && ((s) => itemIcon(node, s))}>
       {node.children?.length ? <Collection items={node.children}>{renderNode}</Collection> : null}
     </TreeViewItem>
   );

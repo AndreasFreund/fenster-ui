@@ -3,12 +3,12 @@ import { Collection, type Key, type Selection, type SortDescriptor } from 'react
 import {
   BarButton, BarSearchField, BarSpacer, Button, Checkbox, CheckboxGroup, CommandBar, Dialog, DialogFooter, Form, IconLabel,
   ListBody, ListBox, ListBoxOption, ListCell, ListColumn, ListHeader, ListLoadMore, ListRow, ListView, Tab, TabList,
-  TabPanel, Tabs, Tag, TagGroup, TreeView, useDragAndDrop, type TreeNode,
+  TabPanel, Tabs, Tag, TagGroup, TreeView, TreeViewItem, TreeViewSection, useDragAndDrop, type TreeNode,
 } from '@andreasfreund/fenster-ui';
 import { copy } from '../copy';
 import { FOLDERS, initialFiles, makeLog, pathOf, tree, type FileRow } from '../data';
 import { Example, useDemo } from '../demo';
-import { closeIcon, fileIcon, fileKind, treeIcon } from '../icons';
+import { closeIcon, fileIcon, fileKind, lockIcon, treeIcon } from '../icons';
 import { Status } from '../status';
 
 /** The file list's optional columns; Name always shows. */
@@ -154,6 +154,43 @@ function LogExample() {
   );
 }
 
+const AUTHORS = ['Ada', 'Grace', 'Linus', 'Margaret', 'Ken'];
+const WORDS = 'the migration needs a second look before we merge it because payments still read the old column and the nightly job writes both'.split(' ');
+/** Comments of one to five lines, made up the same way on every render. */
+const comments = Array.from({ length: 2000 }, (_, i) => ({
+  id: i,
+  time: `${String(8 + (i % 10)).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}`,
+  author: AUTHORS[i % AUTHORS.length],
+  text: Array.from({ length: 4 + ((i * 37) % 9) * 6 }, (_, w) => WORDS[(i + w) % WORDS.length]).join(' '),
+}));
+
+const MULTILINE = `
+<ListView aria-label="Comments" multiline virtualized height="calc(11 * var(--row-h))">
+  …
+  <ListCell multiline>{c.text}</ListCell>
+`;
+
+function CommentsExample() {
+  return (
+    <ListView aria-label="Comments" multiline virtualized height="calc(11 * var(--row-h))">
+      <ListHeader>
+        <ListColumn id="time" numeric width={70}>Time</ListColumn>
+        <ListColumn id="author" width={100}>Author</ListColumn>
+        <ListColumn id="text" isRowHeader>Comment</ListColumn>
+      </ListHeader>
+      <ListBody items={comments}>
+        {(c) => (
+          <ListRow id={c.id}>
+            <ListCell numeric>{c.time}</ListCell>
+            <ListCell>{c.author}</ListCell>
+            <ListCell multiline>{c.text}</ListCell>
+          </ListRow>
+        )}
+      </ListBody>
+    </ListView>
+  );
+}
+
 export function Lists() {
   return (
     <>
@@ -168,6 +205,14 @@ export function Lists() {
       <Example title="Many rows" note="Virtualized: only visible rows render. Loads more on scroll. Selection checkboxes as an alternative to click." flush>
         <LogExample />
       </Example>
+      <Example
+        title="Rows with more than one line"
+        note="With multiline, rows grow with their content and a multiline cell wraps; the other cells keep one line. Virtualized too: each row is measured as it renders, so all 2,000 comments are in one list."
+        code={MULTILINE}
+        flush
+      >
+        <CommentsExample />
+      </Example>
     </>
   );
 }
@@ -176,6 +221,35 @@ const TREE = `
 <TreeView aria-label="Folders" items={tree} itemIcon={treeIcon}
   selectedKeys={selected} onSelectionChange={setSelected}
   expandedKeys={expanded} onExpandedChange={setExpanded} />`;
+
+const SECTIONS = `
+<TreeView aria-label="Workspace">
+  <TreeViewSection title="Pinned">
+    <TreeViewItem id="schema" label="schema.sql" icon={<>{fileIcon('schema.sql')}{lockIcon}</>} />
+  </TreeViewSection>
+  <TreeViewSection aria-label="Files">
+    <TreeViewItem id="env" label=".env" icon={fileIcon('.env')} dimmed />
+  </TreeViewSection>
+</TreeView>`;
+
+function SectionsExample() {
+  return (
+    <TreeView aria-label="Workspace" defaultExpandedKeys={['config']}>
+      <TreeViewSection title="Pinned">
+        <TreeViewItem id="schema" label="schema.sql" icon={<>{fileIcon('schema.sql')}{lockIcon}</>} />
+        <TreeViewItem id="readme" label="README.md" icon={fileIcon('README.md')} />
+      </TreeViewSection>
+      <TreeViewSection aria-label="Files">
+        <TreeViewItem id="config" label="config" icon={({ isExpanded }) => treeIcon({ id: 'config', label: 'config' }, { isExpanded, hasChildItems: true })}>
+          <TreeViewItem id="app" label="app.json" icon={fileIcon('app.json')} />
+          <TreeViewItem id="env" label=".env" icon={fileIcon('.env')} dimmed />
+        </TreeViewItem>
+        <TreeViewItem id="main" label="main.ts" icon={fileIcon('main.ts')} />
+        <TreeViewItem id="old" label="main.old.ts" icon={fileIcon('main.old.ts')} dimmed />
+      </TreeViewSection>
+    </TreeView>
+  );
+}
 
 export function Trees() {
   const { say } = useDemo();
@@ -207,6 +281,14 @@ export function Trees() {
       >
         <TreeView aria-label="Folders" itemIcon={treeIcon} items={tree} selectedKeys={treeSel} onSelectionChange={setTreeSel} expandedKeys={expanded} onExpandedChange={setExpanded} />
         <p className="demo-readout fui-mono fui-muted">Selected: {(key !== undefined && pathOf.get(key)) || 'none'}</p>
+      </Example>
+      <Example
+        title="Sections and dimmed rows"
+        note="A section has a heading, or without one a line above it. Dimmed rows, here hidden and old files, stay selectable. The icon slot fits two icons."
+        code={SECTIONS}
+        flush
+      >
+        <SectionsExample />
       </Example>
       <Example title="Drag and drop" note="Drag a file from the list onto a folder in the tree. Only folders accept the drop." flush>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', alignItems: 'start' }}>
@@ -249,6 +331,31 @@ export function Smaller() {
           <TabPanel id="network">Host, port and timeouts.</TabPanel>
           <TabPanel id="history">Past changes.</TabPanel>
         </Tabs>
+      </Example>
+      <Example title="Tabs heading a view" note="With flush, the tab row's line runs edge to edge and the panel fills the rest of the height without a frame, for a pane's content." flush>
+        <div style={{ height: 'calc(8 * var(--row-h))', display: 'flex', flexDirection: 'column' }}>
+          <Tabs flush defaultSelectedKey="files">
+            <TabList aria-label="Views">
+              <Tab id="files">Files</Tab>
+              <Tab id="notes">Notes</Tab>
+            </TabList>
+            <TabPanel id="files">
+              <ListView aria-label="Files">
+                <ListHeader>
+                  <ListColumn id="name" isRowHeader>Name</ListColumn>
+                </ListHeader>
+                <ListBody items={initialFiles}>
+                  {(f) => (
+                    <ListRow id={f.id}>
+                      <ListCell><IconLabel icon={fileIcon(f.name)}>{f.name}</IconLabel></ListCell>
+                    </ListRow>
+                  )}
+                </ListBody>
+              </ListView>
+            </TabPanel>
+            <TabPanel id="notes"><p style={{ margin: 'var(--space-3)' }}>The panel scrolls when its content is taller.</p></TabPanel>
+          </Tabs>
+        </div>
       </Example>
       <Example title="Tags" note="Type a label and press Enter to add it. Backspace or the tag's button removes one.">
         <TagGroup

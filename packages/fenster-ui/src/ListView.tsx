@@ -14,6 +14,8 @@ import {
   Virtualizer,
   useTableOptions,
   type CellProps,
+  type Key,
+  type Size,
   type ColumnProps,
   type RowProps,
   type TableBodyProps,
@@ -39,12 +41,17 @@ export interface ListViewProps extends Omit<TableProps, 'onSortChange'> {
   /** Renders only visible rows. Needs `height`. */
   virtualized?: boolean;
   height?: number | string;
+  /**
+   * Rows grow with their content, and cells start at the top. Mark the cells whose text may wrap with `multiline`;
+   * the others keep one line. A virtualized list measures each row as it renders it.
+   */
+  multiline?: boolean;
 }
 
 /** A table with column headers. Single selection by default; double-click or Enter runs `onRowAction`. A tap selects. */
 export function ListView({
   className, selectionMode = 'single', selectionBehavior = 'replace', disallowEmptySelection,
-  selectionCheckboxes = false, resizableColumns, virtualized, height, style, sortDescriptor, onSortChange, ...props
+  selectionCheckboxes = false, resizableColumns, virtualized, height, multiline, style, sortDescriptor, onSortChange, ...props
 }: ListViewProps) {
   const metrics = useMetrics();
   const { touch, onPointerDownCapture } = useTouchPresses();
@@ -62,14 +69,19 @@ export function ListView({
       selectionMode={selectionMode}
       selectionBehavior={selectionBehavior}
       disallowEmptySelection={disallowEmptySelection ?? selectionMode === 'single'}
-      className={withClass(cx('fui-list', virtualized && 'fui-list--virtual', resizableColumns && 'fui-list--resizable'), className)}
+      className={withClass(cx('fui-list', virtualized && 'fui-list--virtual', resizableColumns && 'fui-list--resizable', multiline && 'fui-list--multiline'), className)}
     />
   );
-  if (virtualized) table = <Virtualizer layout={TableLayout} layoutOptions={{ rowHeight: metrics.rowHeight, headingHeight: metrics.rowHeight }}>{table}</Virtualizer>;
+  if (virtualized) {
+    // Rows of one line have a known height; taller ones are measured, starting from one line as the estimate.
+    const rows = multiline ? { estimatedRowHeight: metrics.rowHeight } : { rowHeight: metrics.rowHeight };
+    // Observed, so a row whose text reflows (the web font arriving, a column resized) is measured again.
+    table = <Virtualizer layout={multiline ? FittedTableLayout : TableLayout} layoutOptions={{ ...rows, headingHeight: metrics.rowHeight }} shouldObserveItemSize={multiline}>{table}</Virtualizer>;
+  }
   if (resizableColumns) {
     // The container scrolls, so it takes the height and the table fills it.
     table = (
-      <ResizableTableContainer className="fui-list-container" style={virtualized ? { height } : undefined}>
+      <ResizableTableContainer className={cx('fui-list-container', virtualized && 'fui-list-container--virtual')} style={virtualized ? { height } : undefined}>
         {table}
       </ResizableTableContainer>
     );
@@ -79,6 +91,30 @@ export function ListView({
       <div className="fui-list-wrap" onPointerDownCapture={onPointerDownCapture}>{table}</div>
     </ListOptions.Provider>
   );
+}
+
+/**
+ * A TableLayout whose rows can shrink. TableLayout makes a row as tall as its tallest cell and then stretches every
+ * cell to that height, which it keeps as the cell's own; a row that was tall once stays tall after its text reflows
+ * shorter. This one builds each cell at the height it measured to, so the row follows its content both ways.
+ */
+class FittedTableLayout<T> extends TableLayout<T> {
+  private measured = new Map<Key, number>();
+
+  updateItemSize(key: Key, size: Size) {
+    if (this.virtualizer?.collection.getItem(key)?.type === 'cell') this.measured.set(key, size.height);
+    return super.updateItemSize(key, size);
+  }
+
+  protected buildCell(...args: Parameters<TableLayout<T>['buildCell']>) {
+    const built = super.buildCell(...args);
+    const height = this.measured.get(built.layoutInfo.key);
+    if (height != null && height !== built.layoutInfo.rect.height) {
+      built.layoutInfo = built.layoutInfo.copy();
+      built.layoutInfo.rect.height = height;
+    }
+    return built;
+  }
 }
 
 export function ListHeader<T extends object>({ columns, children, ...props }: TableHeaderProps<T>) {
@@ -141,12 +177,14 @@ export function ListRow<T extends object>({ columns, children, className, ...pro
 export interface ListCellProps extends CellProps {
   /** Monospaced, end-aligned. */
   numeric?: boolean;
+  /** The text wraps onto more lines instead of being cut off. Needs `multiline` on the ListView. */
+  multiline?: boolean;
 }
 
-export function ListCell({ numeric, className, children, ...props }: ListCellProps) {
+export function ListCell({ numeric, multiline, className, children, ...props }: ListCellProps) {
   return (
     <Cell {...props} className={withClass(cx('fui-list-cell', numeric && 'fui-num'), className)}>
-      {(state) => <div className="fui-cell">{typeof children === 'function' ? children(state) : children}</div>}
+      {(state) => <div className={cx('fui-cell', multiline && 'fui-cell--multiline')}>{typeof children === 'function' ? children(state) : children}</div>}
     </Cell>
   );
 }

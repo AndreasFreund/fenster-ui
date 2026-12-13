@@ -34,9 +34,10 @@ export { DataSheet } from './DataSheet';
 export type { DataSheetProps, DataSheetHandle } from './DataSheet';
 export { sheetProblems } from './sheet';
 export type { SheetColumn, SheetOption, SheetProblem, SheetChange, SheetCorrection, SheetPasteResult } from './sheet';
-export { TreeViewItem, TreeViewLoadMore, TreeView } from './TreeView';
-export type { TreeNode, TreeViewItemProps, TreeViewProps } from './TreeView';
+export { TreeViewItem, TreeViewLoadMore, TreeViewSection, TreeView } from './TreeView';
+export type { TreeNode, TreeViewItemProps, TreeViewProps, TreeViewSectionProps } from './TreeView';
 export { Tabs, TabList, Tab, TabPanel } from './Tabs';
+export type { TabsProps } from './Tabs';
 // Status and feedback
 export { StatusMarker } from './Tag';
 export type { Tone, StatusMarkerProps } from './Tag';

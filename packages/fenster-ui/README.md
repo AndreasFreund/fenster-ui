@@ -69,7 +69,7 @@ All values live in `src/tokens.css` as CSS custom properties.
 | Spacing scale | 4 · 8 · 12 · 16 · 24 | 4 · 8 · 16 · 24 · 32 |
 | Icons | 16 | 20 |
 
-In Comfortable every pointer target is at least 24×24 px (WCAG 2.2 target size), using invisible hit areas where the drawn control is smaller. Checkbox, radio and expander sizes are chosen so their marks centre on whole pixels.
+In Comfortable every pointer target is at least 24×24 px (WCAG 2.2 target size), using invisible hit areas where the drawn control is smaller. Splitters and column borders are the exception: their drag area follows the input, 5 px with a mouse and 25 px on a touch screen (`pointer: coarse`), in either density; both can also be moved with the arrow keys. Checkbox, radio and expander sizes are chosen so their marks centre on whole pixels.
 
 Type sizes, line heights, row/control/bar heights are `rem` — they scale with the browser's text size and round to whole
 pixels. The numbers in tokens.css are their pixel values at 16px root. Other sizes are `px`. `useMetrics()` returns
@@ -104,16 +104,16 @@ Layouts use logical properties and mirror in right-to-left locales.
 | `CommandBar`, `BarTextField`, `BarSearchField`, `BarButton`, `BarSeparator`, `BarSpacer` | `TextField`, `SearchField`, `Button`, `Separator` | Bars of controls that stay in view. `BarButton icon` adds an icon; without text the button is square and needs an `aria-label`. `BarSearchField clearIcon` + `clearLabel` add a clear button, shown while the field has text. |
 | `Button`, `Link` | `Button`, `Link` | `variant`: `default`, `primary`, `danger`. |
 | `ToggleButton`, `ToggleButtonGroup` | same | `bar` for the bar size. |
-| `Form`, `TextField`, `NumberField`, `ComboBox`, `Select`, `SelectItem`, `SelectSection`, `GroupBox` | same | Label and control columns; in a `Dialog` the control column grows with its widest content. `TextField multiline`, `mono`. `GroupBox isDisabled` disables its contents. |
+| `Form`, `TextField`, `NumberField`, `ComboBox`, `Select`, `SelectItem`, `SelectSection`, `GroupBox` | same | Label and control columns; in a `Dialog` the control column grows with its widest content. `TextField multiline`, `mono`. `GroupBox isDisabled` disables its contents. `hideLabel` on any labelled field keeps the label for screen readers only; the control stays in the control column. |
 | `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Radio`, `Switch` | same | `isIndeterminate` on Checkbox. |
 | `DateField`, `TimeField`, `DatePicker`, `Calendar` | same | |
 | `Slider` | `Slider` | |
 | `ColorPicker`, `ColorField`, `ColorSwatch`, `ColorSwatchPicker`, `ColorArea`, `ColorSlider`, `ColorWheel` | same | |
 | `ListBox`, `ListBoxOption` | `ListBox` | Always-open list. |
-| `ListView`, `ListHeader`, `ListColumn`, `ListBody`, `ListRow`, `ListCell`, `ListLoadMore` | `Table` | `numeric`, sorting (asc → desc → unsorted), `resizableColumns`, `selectionCheckboxes`, `virtualized`, drag and drop (`useDragAndDrop`). |
+| `ListView`, `ListHeader`, `ListColumn`, `ListBody`, `ListRow`, `ListCell`, `ListLoadMore` | `Table` | `numeric`, sorting (asc → desc → unsorted), `resizableColumns`, `selectionCheckboxes`, `virtualized`, drag and drop (`useDragAndDrop`). `multiline` lets rows grow with their content, and `ListCell multiline` wraps; virtualized too, each row measured as it renders. The list scrolls with the page or pane it sits in; only a virtualized list, which has its own `height`, keeps the wheel to itself. |
 | `DataSheet`, `sheetProblems` | table | A grid to fill in like a spreadsheet; see Data sheet. |
-| `TreeView`, `TreeViewItem`, `TreeViewLoadMore` | `Tree` | Data (`TreeNode`) or JSX; `itemIcon`, `marker`, drag and drop. |
-| `Tabs`, `TabList`, `Tab`, `TabPanel` | `Tabs` | Horizontal, one row. Tabs that don't fit scroll sideways; a marker at each edge with more tabs beyond it scrolls there on click (on touch, swipe). |
+| `TreeView`, `TreeViewItem`, `TreeViewSection`, `TreeViewLoadMore` | `Tree` | Data (`TreeNode`) or JSX; `itemIcon`, `marker`, drag and drop. The icon slot fits more than one icon. `dimmed` mutes a row that stays selectable. `TreeViewSection` groups top-level rows under a `title`, or behind a line without one. |
+| `Tabs`, `TabList`, `Tab`, `TabPanel` | `Tabs` | Horizontal, one row. Tabs that don't fit scroll sideways; a marker at each edge with more tabs beyond it scrolls there on click (on touch, swipe). `flush` heads a view that fills its container: the line runs edge to edge and the panel, unframed, takes the rest of the height. Put a nested `Tabs` inside a `TabPanel`: placed elsewhere inside the outer `Tabs`, its tabs join the outer tab row (React Aria finds tabs by context). |
 | `StatusMarker` | span | A coloured dot and a word: `<StatusMarker tone="critical">FAIL</StatusMarker>`. |
 | `Callout` | div | Message tinted by `tone`, with an optional `marker` and `title`. `onDismiss` + `closeIcon` add a close button; the parent removes the callout. |
 | `ProgressBar`, `Meter` | same | |

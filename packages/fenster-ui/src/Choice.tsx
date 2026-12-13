@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import {
   Checkbox as RACCheckbox,
   CheckboxGroup as RACCheckboxGroup,
-  Label,
   Radio as RACRadio,
   RadioGroup as RACRadioGroup,
   Switch as RACSwitch,
@@ -12,17 +11,17 @@ import {
   type RadioProps as RACRadioProps,
   type SwitchProps as RACSwitchProps,
 } from 'react-aria-components';
-import { FieldTextProps, HelpAndError } from './Field';
+import { FieldLabel, FieldTextProps, HelpAndError } from './Field';
 import { useIsDisabled } from './disabled';
 import { cx, withClass } from './utils';
 
 export interface CheckboxGroupProps extends Omit<RACCheckboxGroupProps, 'children'>, FieldTextProps { children: ReactNode }
 
 /** Checkboxes under one label. */
-export function CheckboxGroup({ label, description, errorMessage, children, className, isDisabled, ...props }: CheckboxGroupProps) {
+export function CheckboxGroup({ label, hideLabel, description, errorMessage, children, className, isDisabled, ...props }: CheckboxGroupProps) {
   return (
     <RACCheckboxGroup {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field fui-field--multi', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <div className="fui-radio-list">{children}</div>
       <HelpAndError description={description} errorMessage={errorMessage} />
     </RACCheckboxGroup>
@@ -57,10 +56,10 @@ export interface RadioGroupProps extends Omit<RACRadioGroupProps, 'children'>, F
 }
 
 /** A labelled set of radio buttons. */
-export function RadioGroup({ label, description, errorMessage, children, className, orientation = 'vertical', isDisabled, ...props }: RadioGroupProps) {
+export function RadioGroup({ label, hideLabel, description, errorMessage, children, className, orientation = 'vertical', isDisabled, ...props }: RadioGroupProps) {
   return (
     <RACRadioGroup {...props} isDisabled={useIsDisabled(isDisabled)} orientation={orientation} className={withClass('fui-field fui-field--multi', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <div className={cx('fui-radio-list', orientation === 'horizontal' && 'fui-radio-list--horizontal')}>{children}</div>
       <HelpAndError description={description} errorMessage={errorMessage} />
     </RACRadioGroup>

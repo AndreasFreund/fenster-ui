@@ -160,10 +160,10 @@
   --twist: 11px; --twist-half: 5px; --check: 16px; --check-col: 36px; --check-mark: 12px; --mixed-h: 2px; --radio-dot: 6px; --option-gap: 8px; --marker: 12px; --side-btn: 24px; --thumb-w: 20px; --radius-check: 4px;
   --switch-w: 32px; --switch-h: 18px; --bar-sep-h: 20px; --progress-h: 18px; --cal-cell-w: 34px; --tab-lift: 4px; --rail-w: 14px;
   --col-scale: calc(14 / 13); --col-pad: 4px; /* the UI text grows 13 to 14 px, the cell padding 6 to 8 px a side */
-  --grab: 25px; --remove-btn: 24px; --seg-min-w: 24px; --spin-dir: row; --spin-sep-top: 0px; --spin-sep-side: 1px;
+  --remove-btn: 24px; --seg-min-w: 24px; --spin-dir: row; --spin-sep-top: 0px; --spin-sep-side: 1px;
 }
 
-/* Fingers need a wide drag area on splitters and column borders in either density. */
+/* The drag area of splitters and column borders follows the input, not the density: narrow for a mouse, wide for fingers. */
 @media (pointer: coarse) {
   :root, [data-density] { --grab: 25px; }
 }

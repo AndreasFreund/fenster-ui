@@ -7,13 +7,24 @@ import {
   type TabListProps,
   type TabPanelProps,
   type TabProps,
-  type TabsProps,
+  type TabsProps as RACTabsProps,
 } from 'react-aria-components';
 import { cx, withClass } from './utils';
 
-/** Tabs with a framed panel. Horizontal only. */
-export function Tabs({ className, ...props }: Omit<TabsProps, 'orientation'>) {
-  return <RACTabs {...props} orientation="horizontal" className={withClass('fui-tabs-root', className)} />;
+export interface TabsProps extends Omit<RACTabsProps, 'orientation'> {
+  /**
+   * The tabs head a view that fills its container: the tab row's line runs the full width, the tabs start a little
+   * in from the edge, and the panel has no frame or padding and takes the rest of the height. For a pane's content.
+   */
+  flush?: boolean;
+}
+
+/**
+ * Tabs with a framed panel. Horizontal only. A Tabs inside another, placed outside the outer TabPanel, adds its tabs
+ * to the outer tab row (React Aria finds tabs by context); nest Tabs only inside a TabPanel.
+ */
+export function Tabs({ flush, className, ...props }: TabsProps) {
+  return <RACTabs {...props} orientation="horizontal" className={withClass(cx('fui-tabs-root', flush && 'fui-tabs-root--flush'), className)} />;
 }
 
 /**

@@ -43,10 +43,10 @@ import { cx, withClass } from './utils';
 export interface NumberFieldProps extends RACNumberFieldProps, FieldTextProps { placeholder?: string }
 
 /** A number field with step buttons. */
-export function NumberField({ label, description, errorMessage, placeholder, className, isDisabled, ...props }: NumberFieldProps) {
+export function NumberField({ label, hideLabel, description, errorMessage, placeholder, className, isDisabled, ...props }: NumberFieldProps) {
   return (
     <RACNumberField {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <Group className="fui-spin">
         <Input className="fui-input fui-mono" placeholder={placeholder} />
         <span className="fui-spin-btns">
@@ -65,10 +65,10 @@ export interface ComboBoxProps<T extends object> extends Omit<RACComboBoxProps<T
 }
 
 /** An editable drop-down. Options are SelectItems. */
-export function ComboBox<T extends object>({ label, description, errorMessage, placeholder, children, items, className, isDisabled, ...props }: ComboBoxProps<T>) {
+export function ComboBox<T extends object>({ label, hideLabel, description, errorMessage, placeholder, children, items, className, isDisabled, ...props }: ComboBoxProps<T>) {
   return (
     <RACComboBox {...props} items={items} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field fui-select', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <div className="fui-combo">
         <Input className="fui-input" placeholder={placeholder} />
         <RACButton className="fui-combo-btn"><Arrow dir="down" /></RACButton>
@@ -88,13 +88,20 @@ export function Form({ className, ...props }: RACFormProps & FormHTMLAttributes<
 
 export interface FieldTextProps {
   label: ReactNode;
+  /** Keeps the label for screen readers but doesn't show it, for a field whose purpose is clear from what is around it. */
+  hideLabel?: boolean;
   /** Helper text under the control. */
   description?: ReactNode;
   /** Shown when the value is invalid. */
   errorMessage?: ReactNode | ((v: ValidationResult) => ReactNode);
 }
 
-export function HelpAndError({ description, errorMessage }: Omit<FieldTextProps, 'label'>) {
+/** A field's label; `hidden` keeps it for screen readers only. */
+export function FieldLabel({ label, hidden }: { label: ReactNode; hidden?: boolean }) {
+  return <Label className={cx('fui-label', hidden && 'fui-label--hidden')}>{label}</Label>;
+}
+
+export function HelpAndError({ description, errorMessage }: Omit<FieldTextProps, 'label' | 'hideLabel'>) {
   const invalid = useLabels()?.invalid;
   return (
     <>
@@ -121,10 +128,10 @@ export interface TextFieldProps extends RACTextFieldProps, FieldTextProps {
 }
 
 /** A labelled text field. */
-export function TextField({ label, description, errorMessage, mono, placeholder, multiline, rows = 4, className, isDisabled, ...props }: TextFieldProps) {
+export function TextField({ label, hideLabel, description, errorMessage, mono, placeholder, multiline, rows = 4, className, isDisabled, ...props }: TextFieldProps) {
   return (
     <RACTextField {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass(cx('fui-field', multiline && 'fui-field--multi'), className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       {multiline ? (
         <TextArea rows={rows} className={cx('fui-input fui-textarea', mono && 'fui-mono')} placeholder={placeholder} />
       ) : (
@@ -141,10 +148,10 @@ export interface SelectProps<T extends object> extends Omit<RACSelectProps<T>, '
 }
 
 /** A labelled drop-down list. */
-export function Select<T extends object>({ label, description, errorMessage, items, children, className, isDisabled, ...props }: SelectProps<T>) {
+export function Select<T extends object>({ label, hideLabel, description, errorMessage, items, children, className, isDisabled, ...props }: SelectProps<T>) {
   return (
     <RACSelect {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field fui-select', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <SelectKeys>
         <RACButton className="fui-select-btn">
           <SelectValue className="fui-select-value" />

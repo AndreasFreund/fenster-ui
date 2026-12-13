@@ -35,7 +35,11 @@
 
 /* An app frame fills the window; only its panes scroll, and their scrolling stops at their edges. */
 html:has(> body .fui-app), body:has(.fui-app) { height: 100%; overflow: hidden; overscroll-behavior: none; }
-.fui-pane, .fui-tree-wrap, .fui-list-container, .fui-list--virtual, .fui-modal { overscroll-behavior: contain; }
+.fui-pane, .fui-tree-wrap, .fui-list--virtual, .fui-modal { overscroll-behavior: contain; }
+/* A list with resizable columns scrolls sideways in its own box, but up and down with the page or pane around it,
+   unless it is virtualized and so has its own height. Containing both axes would stop the wheel at the list. */
+.fui-list-container { overscroll-behavior-x: contain; }
+.fui-list-container--virtual { overscroll-behavior: contain; }
 .fui-list-wrap { display: contents; }
 .fui-splitter, .fui-split-expand, .fui-col-resizer { touch-action: none; }
 
@@ -222,7 +226,13 @@ button.fui-twist::before { content: ""; position: absolute; inset-block-start: c
 .fui-tree-row > .fui-marker { margin-inline-start: auto; flex: none; }
 .fui-tree-label:not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fui-tree-item:has(.fui-tree-label:not(:last-child)) { min-width: 0; }
-.fui-tree-row > .fui-icon-slot { margin-inline-end: -2px; }
+.fui-tree-row > .fui-icon-slot { margin-inline-end: -2px; width: auto; min-width: var(--icon-size); gap: 2px; }
+.fui-tree-item--dimmed .fui-tree-label { color: var(--ink-muted); }
+.fui-tree-item--dimmed .fui-icon-slot { opacity: 0.55; }
+/* Sections: a heading, or a line between sections without one. */
+.fui-tree-header { display: flex; align-items: center; height: var(--row-h); padding: 0 calc(var(--space-1) + var(--pad-x)); color: var(--ink-muted); white-space: nowrap; }
+.fui-tree-section + .fui-tree-section { margin-top: 2px; }
+.fui-tree-section + .fui-tree-section--plain { padding-top: 2px; border-top: 1px solid var(--line-subtle); }
 
 /* List view */
 /* Separate borders stay inside their cells; collapsed ones spill half a pixel past the table and make it scroll. */
@@ -311,9 +321,18 @@ button.fui-twist::before { content: ""; position: absolute; inset-block-start: c
 .fui-cell > :only-child:not(.fui-marker):not(.fui-icon-label):not(.fui-option) { overflow: hidden; text-overflow: ellipsis; padding-inline-end: 0.25em; margin-inline-end: -0.25em; }
 .fui-list--virtual .fui-list-cell { line-height: normal; }
 .fui-list-cell > .fui-cell { line-height: var(--lh-ui); }
+/* Rows that grow with their content. Every cell starts at the top, its first line where a one-line row has it; only a
+   multiline cell wraps. */
+.fui-list--multiline .fui-list-cell { height: auto; vertical-align: top; }
+.fui-list--multiline .fui-cell { height: auto; min-height: var(--row-h); align-items: flex-start; padding-block: calc((var(--row-h) - var(--lh-ui)) / 2); }
+.fui-list--multiline .fui-list-cell--check { vertical-align: top; }
+.fui-cell--multiline { white-space: normal; overflow-wrap: anywhere; }
+.fui-cell--multiline > :only-child:not(.fui-marker):not(.fui-icon-label):not(.fui-option) { overflow: visible; }
 
 /* Data sheet */
-.fui-sheet-wrap { width: 100%; overflow: auto; overscroll-behavior: contain; }
+/* Up and down, a sheet without a height of its own scrolls with what is around it. */
+.fui-sheet-wrap { width: 100%; overflow: auto; overscroll-behavior-x: contain; }
+.fui-sheet-wrap--sized { overscroll-behavior: contain; }
 .fui-sheet {
   --sheet-line: var(--line-subtle);
   --sheet-gutter: calc(4ch + 2 * var(--pad-x));
@@ -632,6 +651,11 @@ tbody .fui-sheet-gutter { border-bottom-color: var(--sheet-line); }
 .fui-tab[data-focus-visible] { outline: 1px solid var(--accent); outline-offset: -4px; }
 .fui-tabpanel { padding: var(--space-3); background: var(--bg); border: 1px solid var(--line); border-top: 0; outline: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
 .fui-tabpanel[data-focus-visible] { outline: 1px solid var(--accent); outline-offset: -4px; }
+/* Flush: the tabs head a view that fills its container. The row's line runs edge to edge, the tabs start inside it,
+   and the panel is the rest of the height, unframed. */
+.fui-tabs-root--flush { height: 100%; min-height: 0; flex: 1; }
+.fui-tabs-root--flush > .fui-tabstrip .fui-tabs { padding-inline: var(--pad-x); }
+.fui-tabs-root--flush > .fui-tabpanel { flex: 1; min-height: 0; overflow: auto; padding: 0; border: 0; border-radius: 0; }
 
 /* Callout */
 .fui-callout-title { margin-inline-end: var(--space-1); }
@@ -1023,3 +1047,9 @@ tbody .fui-sheet-gutter { border-bottom-color: var(--sheet-line); }
 
 .fui-bar-btn.fui-toggle[data-selected] { border-color: var(--line); background: var(--accent-bg); }
 .fui-tone--neutral.fui-callout { border-color: var(--line); }
+/* A field label kept for screen readers only. The field then has no label column: on its own it is just the control,
+   and in a form the control stays in the control column. */
+.fui-label--hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.fui-field:has(> .fui-label--hidden) { grid-template-columns: minmax(0, var(--field-w)); }
+.fui-field:has(> .fui-label--hidden) > .fui-help { grid-column: 1; }
+.fui-form > .fui-field:has(> .fui-label--hidden) > :not(.fui-label) { grid-column: 2; }

@@ -10,7 +10,6 @@ import {
   Dialog as RACDialog,
   Group,
   Heading,
-  Label,
   Popover,
   TimeField as RACTimeField,
   type CalendarProps,
@@ -20,7 +19,7 @@ import {
   type TimeFieldProps as RACTimeFieldProps,
   type TimeValue,
 } from 'react-aria-components';
-import { FieldTextProps, HelpAndError } from './Field';
+import { FieldLabel, FieldTextProps, HelpAndError } from './Field';
 import { Arrow } from './Icon';
 import { useIsDisabled } from './disabled';
 import { withClass } from './utils';
@@ -36,10 +35,10 @@ function Segments() {
 export interface DateFieldProps<T extends DateValue> extends RACDateFieldProps<T>, FieldTextProps {}
 
 /** A date field. */
-export function DateField<T extends DateValue>({ label, description, errorMessage, className, isDisabled, ...props }: DateFieldProps<T>) {
+export function DateField<T extends DateValue>({ label, hideLabel, description, errorMessage, className, isDisabled, ...props }: DateFieldProps<T>) {
   return (
     <RACDateField {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <Segments />
       <HelpAndError description={description} errorMessage={errorMessage} />
     </RACDateField>
@@ -48,10 +47,10 @@ export function DateField<T extends DateValue>({ label, description, errorMessag
 
 export interface TimeFieldProps<T extends TimeValue> extends RACTimeFieldProps<T>, FieldTextProps {}
 
-export function TimeField<T extends TimeValue>({ label, description, errorMessage, className, isDisabled, ...props }: TimeFieldProps<T>) {
+export function TimeField<T extends TimeValue>({ label, hideLabel, description, errorMessage, className, isDisabled, ...props }: TimeFieldProps<T>) {
   return (
     <RACTimeField {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <Segments />
       <HelpAndError description={description} errorMessage={errorMessage} />
     </RACTimeField>
@@ -75,10 +74,10 @@ export function Calendar<T extends DateValue>({ className, ...props }: CalendarP
 export interface DatePickerProps<T extends DateValue> extends RACDatePickerProps<T>, FieldTextProps {}
 
 /** A date field with a drop-down calendar. */
-export function DatePicker<T extends DateValue>({ label, description, errorMessage, className, isDisabled, ...props }: DatePickerProps<T>) {
+export function DatePicker<T extends DateValue>({ label, hideLabel, description, errorMessage, className, isDisabled, ...props }: DatePickerProps<T>) {
   return (
     <RACDatePicker {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field fui-select', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <Group className="fui-combo">
         <DateInput className="fui-input fui-dateinput">{(segment) => <DateSegment segment={segment} className="fui-seg" />}</DateInput>
         <RACButton className="fui-combo-btn"><Arrow dir="down" /></RACButton>

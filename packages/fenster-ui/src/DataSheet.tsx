@@ -603,7 +603,7 @@ export function DataSheet<T extends object>({
   }
 
   return (
-    <div ref={wrap} className={cx('fui-sheet-wrap', className)} style={{ ...style, height }} data-disabled={isDisabled || undefined}>
+    <div ref={wrap} className={cx('fui-sheet-wrap', height != null && 'fui-sheet-wrap--sized', className)} style={{ ...style, height }} data-disabled={isDisabled || undefined}>
       <table
         {...aria}
         ref={grid}

@@ -94,9 +94,26 @@ export function Fields() {
           <TextField label="Notes" multiline rows={3} defaultValue="Runs after the nightly backup." />
         </Form>
       </Example>
+      <Example
+        title="Hidden labels"
+        note="hideLabel keeps the label for screen readers but doesn't show it. In a form the control stays in the control column; on its own the field is just the control."
+        code={HIDDEN}
+      >
+        <Form onSubmit={(e) => e.preventDefault()}>
+          <TextField label="Address" defaultValue="12 Harbour Road" />
+          <TextField label="Address, second line" hideLabel placeholder="Floor, suite" />
+        </Form>
+        <div style={{ marginTop: 'var(--space-3)' }}>
+          <TextField label="Filter jobs" hideLabel placeholder="Filter jobs" />
+        </div>
+      </Example>
     </>
   );
 }
+
+const HIDDEN = `
+<TextField label="Address" />
+<TextField label="Address, second line" hideLabel placeholder="Floor, suite" />`;
 
 const OPTIONS = [
   { id: 'hidden', label: 'Show hidden files' },
