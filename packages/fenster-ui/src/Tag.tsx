@@ -13,7 +13,7 @@ export interface StatusMarkerProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
 }
 
-/** A coloured square and a status word. */
+/** A coloured dot and a status word. */
 export function StatusMarker({ tone = 'neutral', className, ...props }: StatusMarkerProps) {
   return <span {...props} className={cx('fui-marker', `fui-tone--${tone}`, className)} />;
 }

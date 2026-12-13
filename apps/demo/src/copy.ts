@@ -36,6 +36,6 @@ export const copy = {
     ok: 'OK',
     cancel: 'Cancel',
     adjustedTo: (c: string) => `Adjusted to ${c} so text stays readable.`,
-    presetNames: { teal: 'Teal', blue: 'Blue', indigo: 'Indigo', plum: 'Plum', slate: 'Slate' } as Record<string, string>,
+    presetNames: { blue: 'Blue' } as Record<string, string>,
   },
 };

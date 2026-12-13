@@ -94,9 +94,26 @@ export function Fields() {
           <TextField label="Notes" multiline rows={3} defaultValue="Runs after the nightly backup." />
         </Form>
       </Example>
+      <Example
+        title="Hidden labels"
+        note="hideLabel keeps the label for screen readers but doesn't show it. In a form the control stays in the control column; on its own the field is just the control."
+        code={HIDDEN}
+      >
+        <Form onSubmit={(e) => e.preventDefault()}>
+          <TextField label="Address" defaultValue="12 Harbour Road" />
+          <TextField label="Address, second line" hideLabel placeholder="Floor, suite" />
+        </Form>
+        <div style={{ marginTop: 'var(--space-3)' }}>
+          <TextField label="Filter jobs" hideLabel placeholder="Filter jobs" />
+        </div>
+      </Example>
     </>
   );
 }
+
+const HIDDEN = `
+<TextField label="Address" />
+<TextField label="Address, second line" hideLabel placeholder="Floor, suite" />`;
 
 const OPTIONS = [
   { id: 'hidden', label: 'Show hidden files' },
@@ -156,8 +173,8 @@ export function DatesAndColours() {
         </Form>
       </Example>
       <Example title="Colour" note="The picker opens an area, a hue slider and a hex field; swatches offer presets.">
-        <ColorPicker aria-label="Label colour" hueLabel={copy.hue} hexLabel={copy.hex} defaultValue="#1f5fbf">
-          <ColorSwatchPicker aria-label="Presets" colors={['#006e78', '#1f5fbf', '#4f46b8', '#85307f', '#43586e']} />
+        <ColorPicker aria-label="Label colour" hueLabel={copy.hue} hexLabel={copy.hex} defaultValue="#0969da">
+          <ColorSwatchPicker aria-label="Presets" colors={['#0969da', '#1a7f37', '#9a6700', '#d1242f', '#8250df']} />
         </ColorPicker>
         <div className="fui-row-gap" style={{ alignItems: 'flex-start' }}>
           <ColorArea aria-label="Colour area" defaultValue="hsb(200, 70%, 60%)" />

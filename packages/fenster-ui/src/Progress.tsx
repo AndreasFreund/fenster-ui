@@ -21,7 +21,10 @@ export function ProgressBar({ label, showValue = true, className, ...props }: Pr
         <>
           {label && <span className="fui-label">{label}</span>}
           <span className={cx('fui-progress-track', isIndeterminate && 'fui-progress-track--indeterminate')}>
-            {!isIndeterminate && <span className="fui-progress-fill fui-progress-fill--blocks" style={{ width: `${percentage}%` }} />}
+            {!isIndeterminate && (
+              // A slow sheen runs over the fill while the work goes on.
+              <span className={cx('fui-progress-fill', (percentage ?? 0) < 100 && 'fui-progress-fill--running')} style={{ width: `${percentage}%` }} />
+            )}
           </span>
           {showValue && !isIndeterminate && <span className="fui-mono fui-progress-value">{valueText}</span>}
         </>
@@ -35,7 +38,7 @@ export interface MeterProps extends Omit<RACMeterProps, 'children'> {
   showValue?: boolean;
 }
 
-/** A level within a range. */
+/** A level within a range, such as disk use. Drawn like a ProgressBar, as browsers and most platforms do. */
 export function Meter({ label, showValue = true, className, ...props }: MeterProps) {
   return (
     <RACMeter {...props} className={withClass('fui-progress', className)}>

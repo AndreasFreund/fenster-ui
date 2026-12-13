@@ -1,26 +1,28 @@
 import { type ReactNode } from 'react';
 import {
-  Label,
   Slider as RACSlider,
   SliderOutput,
   SliderThumb,
   SliderTrack,
   type SliderProps as RACSliderProps,
 } from 'react-aria-components';
+import { FieldLabel } from './Field';
 import { useIsDisabled } from './disabled';
 import { withClass } from './utils';
 
 export interface SliderProps extends Omit<RACSliderProps<number>, 'children'> {
   label: ReactNode;
+  /** Keeps the label for screen readers but doesn't show it. */
+  hideLabel?: boolean;
   /** Hide the value next to the track. */
   hideValue?: boolean;
 }
 
 /** A labelled slider. */
-export function Slider({ label, hideValue, className, isDisabled, ...props }: SliderProps) {
+export function Slider({ label, hideLabel, hideValue, className, isDisabled, ...props }: SliderProps) {
   return (
     <RACSlider {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field fui-slider', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <div className="fui-slider-row">
         <SliderTrack className="fui-slider-track">
           {({ state }) => (

@@ -14,7 +14,6 @@ import {
   Dialog as RACDialog,
   DialogTrigger,
   Input,
-  Label,
   Popover,
   SliderTrack,
   type Color,
@@ -26,7 +25,7 @@ import {
   type ColorSwatchProps,
   type ColorWheelProps as RACColorWheelProps,
 } from 'react-aria-components';
-import { HelpAndError } from './Field';
+import { FieldLabel, HelpAndError } from './Field';
 import { useIsDisabled } from './disabled';
 import { withClass } from './utils';
 
@@ -37,15 +36,17 @@ export function ColorSwatch({ className, ...props }: ColorSwatchProps) {
 
 export interface ColorFieldProps extends RACColorFieldProps {
   label: ReactNode;
+  /** Keeps the label for screen readers but doesn't show it. */
+  hideLabel?: boolean;
   description?: ReactNode;
   errorMessage?: ReactNode;
 }
 
 /** A hex colour field. */
-export function ColorField({ label, description, errorMessage, className, isDisabled, ...props }: ColorFieldProps) {
+export function ColorField({ label, hideLabel, description, errorMessage, className, isDisabled, ...props }: ColorFieldProps) {
   return (
     <RACColorField {...props} isDisabled={useIsDisabled(isDisabled)} className={withClass('fui-field', className)}>
-      <Label className="fui-label">{label}</Label>
+      <FieldLabel label={label} hidden={hideLabel} />
       <Input className="fui-input fui-mono" />
       <HelpAndError description={description} errorMessage={errorMessage} />
     </RACColorField>

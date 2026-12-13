@@ -116,6 +116,8 @@ export function SplitView({
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
+    // The release went somewhere else, such as an iframe or a system dialog: the drag is over.
+    if (e.buttons === 0) return setDragging(false);
     const w = start.current.w + (pos(e) - start.current.x) * sign;
     if (collapsible && !vertical && w < minNavWidth / 2) {
       // Reopens at the width the pane had before this drag.
@@ -167,6 +169,8 @@ export function SplitView({
             onPointerMove={onPointerMove}
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
+            // The capture also ends when the window loses focus or the release goes to an iframe.
+            onLostPointerCapture={() => setDragging(false)}
             onKeyDown={onKeyDown}
           />
           {collapsed && (

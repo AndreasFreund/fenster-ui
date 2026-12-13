@@ -14,14 +14,10 @@ export interface AccentPreset { id: string; light: string; dark: string }
 
 /** Each colour has at least 4.5:1 contrast against `bg` in its theme. */
 export const ACCENT_PRESETS: AccentPreset[] = [
-  { id: 'teal', light: '#006e78', dark: '#35c9bd' },
-  { id: 'blue', light: '#1f5fbf', dark: '#6aa8ff' },
-  { id: 'indigo', light: '#4f46b8', dark: '#a59dff' },
-  { id: 'plum', light: '#85307f', dark: '#e08ad6' },
-  { id: 'slate', light: '#43586e', dark: '#9fb4c9' },
+  { id: 'blue', light: '#0969da', dark: '#74b9ff' },
 ];
 
-export const DEFAULT_APPEARANCE: Appearance = { theme: 'system', accent: { kind: 'preset', id: 'teal' }, density: 'compact' };
+export const DEFAULT_APPEARANCE: Appearance = { theme: 'system', accent: { kind: 'preset', id: 'blue' }, density: 'compact' };
 const STORAGE_KEY = 'fenster-ui:appearance';
 /** What applies while nothing is saved: DEFAULT_APPEARANCE, with the app's own defaults from `initAppearance`. */
 let defaults = DEFAULT_APPEARANCE;
@@ -30,7 +26,7 @@ let forced: Partial<Appearance> = {};
 
 /** `bg` of each theme, as in tokens.css. */
 const LIGHT_BG = '#ffffff';
-const DARK_BG = '#141414';
+const DARK_BG = '#0d1117';
 
 type RGB = [number, number, number];
 const toRgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB;
@@ -74,8 +70,8 @@ export function resolveAccent(choice: AccentChoice): ResolvedAccent {
   return {
     light,
     dark,
-    lightBg: mix(LIGHT_BG, light, 0.15),
-    darkBg: mix(DARK_BG, dark, 0.3),
+    lightBg: mix(LIGHT_BG, light, 0.22),
+    darkBg: mix(DARK_BG, dark, 0.32),
     adjustedLight: !!base && light !== base,
     adjustedDark: !!base && dark !== base,
   };
@@ -119,7 +115,7 @@ export function applyAppearance(a: Appearance, root: HTMLElement = document.docu
   else root.dataset.theme = a.theme;
   if (a.density === 'comfortable') root.dataset.density = 'comfortable';
   else delete root.dataset.density;
-  const isDefault = a.accent.kind === 'preset' && a.accent.id === 'teal';
+  const isDefault = a.accent.kind === 'preset' && a.accent.id === 'blue';
   const r = resolveAccent(a.accent);
   const vars: Record<string, string> = {
     '--fui-accent-light': r.light, '--fui-accent-bg-light': r.lightBg,

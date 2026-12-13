@@ -5,14 +5,16 @@ import {
   Collection,
   Tree,
   TreeItem,
+  TreeHeader,
   TreeItemContent,
   TreeLoadMoreItem,
+  TreeSection,
   type Key,
   type TreeItemProps,
   type TreeItemRenderProps,
   type TreeProps,
 } from 'react-aria-components';
-import { withClass } from './utils';
+import { cx, withClass } from './utils';
 
 /** The data shape for TreeView's default rows. */
 export interface TreeNode {
@@ -21,6 +23,8 @@ export interface TreeNode {
   children?: TreeNode[];
   /** Shown at the end of the row, usually a StatusMarker. */
   marker?: ReactNode;
+  /** Muted, as for hidden or inactive entries; still selectable. */
+  dimmed?: boolean;
   className?: string;
 }
 
@@ -29,38 +33,6 @@ type AnyTreeState = TreeItemRenderProps['state'];
 const StateRefContext = createContext<MutableRefObject<AnyTreeState | null> | null>(null);
 type CNode = { key: Key; type: string; nextKey?: Key | null; parentKey?: Key | null };
 
-function hasNextSibling(state: AnyTreeState, node: CNode | null): boolean {
-  let key = node?.nextKey;
-  while (key != null) {
-    const n = state.collection.getItem(key) as CNode | null;
-    if (!n) return false;
-    if (n.type === 'item' || n.type === 'loader') return true;
-    key = n.nextKey;
-  }
-  return false;
-}
-
-/** The connector lines of one row. */
-function Guides({ state, id, level, isExpanded, hasChildItems }: { state: AnyTreeState; id: Key; level: number; isExpanded: boolean; hasChildItems: boolean }) {
-  const lines: ReactNode[] = [];
-  const node = state.collection.getItem(id) as CNode | null;
-  // Ancestors from the parent upwards; the ancestor at level k draws a line through this row if it has a later sibling.
-  let parent = node?.parentKey != null ? (state.collection.getItem(node.parentKey) as CNode | null) : null;
-  for (let k = level - 1; parent && k >= 2; k--) {
-    if (hasNextSibling(state, parent)) lines.push(<span key={`a${k}`} className="fui-tree-guide fui-tree-guide--at" style={{ '--k': k } as CSSProperties} />);
-    parent = parent.parentKey != null ? (state.collection.getItem(parent.parentKey) as CNode | null) : null;
-  }
-  if (level >= 2) {
-    const last = !hasNextSibling(state, node);
-    lines.push(
-      <span key="s" className={last ? 'fui-tree-guide fui-tree-guide--at fui-tree-guide--half' : 'fui-tree-guide fui-tree-guide--at'} style={{ '--k': level } as CSSProperties} />,
-      <span key="e" className={hasChildItems ? 'fui-tree-elbow' : 'fui-tree-elbow fui-tree-elbow--leaf'} />
-    );
-  }
-  if (hasChildItems && isExpanded) lines.push(<span key="d" className="fui-tree-guide fui-tree-guide--stub" />);
-  return <>{lines}</>;
-}
-
 export interface TreeViewItemProps extends Omit<TreeItemProps, 'children' | 'textValue'> {
   label: ReactNode;
   /** Required when `label` isn't a string: used for type-ahead. */
@@ -68,23 +40,27 @@ export interface TreeViewItemProps extends Omit<TreeItemProps, 'children' | 'tex
 
   /** Shown at the end of the row, usually a StatusMarker. */
   marker?: ReactNode;
-  /** An icon, or a function of the row's expanded state. */
+  /** An icon, or a function of the row's expanded state. The slot is one icon wide and grows to fit more. */
   icon?: ReactNode | ((state: { isExpanded: boolean; hasChildItems: boolean }) => ReactNode);
+  /**
+   * Muted, as for hidden or inactive entries. Unlike `isDisabled` the row can still be selected and acted on. Only a
+   * look: if the reason matters, say it in the label or marker too.
+   */
+  dimmed?: boolean;
   /** Child TreeViewItems (or a <Collection>). */
   children?: ReactNode;
 }
 
 /** A TreeView row. Nest TreeViewItems for children. */
-export function TreeViewItem({ label, textValue, marker, icon, children, className, ...props }: TreeViewItemProps) {
+export function TreeViewItem({ label, textValue, marker, icon, dimmed, children, className, ...props }: TreeViewItemProps) {
   const stateRef = useContext(StateRefContext);
   return (
-    <TreeItem {...props} textValue={textValue ?? (typeof label === 'string' ? label : '')} className={withClass('fui-tree-item', className)}>
+    <TreeItem {...props} textValue={textValue ?? (typeof label === 'string' ? label : '')} className={withClass(cx('fui-tree-item', dimmed && 'fui-tree-item--dimmed'), className)}>
       <TreeItemContent>
-        {({ level, isExpanded, hasChildItems, state, id }) => {
+        {({ level, isExpanded, hasChildItems, state }) => {
           if (stateRef) stateRef.current = state;
           return (
           <div className="fui-tree-row" style={{ '--tree-level': level } as CSSProperties}>
-            <Guides state={state} id={id} level={level} isExpanded={isExpanded} hasChildItems={hasChildItems} />
             {hasChildItems ? <RACButton slot="chevron" className="fui-twist" /> : <span className="fui-twist fui-twist--empty" aria-hidden="true" />}
             {icon != null && (
               <span className="fui-icon-slot" aria-hidden="true">{typeof icon === 'function' ? icon({ isExpanded, hasChildItems }) : icon}</span>
@@ -97,6 +73,26 @@ export function TreeViewItem({ label, textValue, marker, icon, children, classNa
       </TreeItemContent>
       {children}
     </TreeItem>
+  );
+}
+
+export interface TreeViewSectionProps {
+  /** A heading over the section's rows. Without one, a line separates the section from the one before. */
+  title?: ReactNode;
+  /** Names the section for screen readers when it has no `title`. */
+  'aria-label'?: string;
+  id?: Key;
+  /** TreeViewItems. */
+  children?: ReactNode;
+}
+
+/** A group of top-level rows in a TreeView built from TreeViewItems, with an optional heading. */
+export function TreeViewSection({ title, children, ...props }: TreeViewSectionProps) {
+  return (
+    <TreeSection {...props} className={cx('fui-tree-section', title == null && 'fui-tree-section--plain')}>
+      {title != null && <TreeHeader className="fui-tree-header">{title}</TreeHeader>}
+      {children}
+    </TreeSection>
   );
 }
 
@@ -116,7 +112,7 @@ const ItemIconContext = createContext<ItemIcon | undefined>(undefined);
 function DefaultNode({ node }: { node: TreeNode }) {
   const itemIcon = useContext(ItemIconContext);
   return (
-    <TreeViewItem id={node.id} label={node.label} marker={node.marker} className={node.className} icon={itemIcon && ((s) => itemIcon(node, s))}>
+    <TreeViewItem id={node.id} label={node.label} marker={node.marker} dimmed={node.dimmed} className={node.className} icon={itemIcon && ((s) => itemIcon(node, s))}>
       {node.children?.length ? <Collection items={node.children}>{renderNode}</Collection> : null}
     </TreeViewItem>
   );
